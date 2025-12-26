@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wassaly</title>
+<style>
+:root{--primary:#607d8b;--card:#ffffffee;--text:#333;--background:#e0e0e0;}
+body.dark{--primary:#00bcd4;--card:#1e1e2fdd;--text:#e0e0ff;--background:#121226;}
+body{margin:0;font-family:Segoe UI,Arial;background:var(--background);color:var(--text);transition:0.3s;}
+header,footer{background:var(--card);padding:15px;text-align:center;border-radius:12px;margin:5px 10px;box-shadow:0 4px 10px #0002;}
+nav{display:flex;justify-content:center;gap:10px;margin:15px 0;}
+nav button{background:var(--primary);color:#fff;border:none;padding:10px 20px;border-radius:12px;cursor:pointer;}
+.page{display:none;padding:20px;}
+.page.active{display:block;}
+.box{max-width:700px;margin:auto;background:var(--card);padding:25px;border-radius:22px;box-shadow:0 8px 25px #0002;}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #ccc;}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;}
+button{background:var(--primary);color:#fff;border:none;cursor:pointer;}
+button:hover{background:#455a64;}
+.order{border:1px dashed #ccc;padding:12px;border-radius:14px;margin:10px 0;background:#fff8;}
+.status-new{color:green;font-weight:bold;}
+.status-run{color:orange;font-weight:bold;}
+.status-done{color:blue;font-weight:bold;}
+.theme-toggle,.lang-toggle{position:fixed;top:15px;width:60px;height:30px;border-radius:30px;cursor:pointer;display:flex;align-items:center;padding:2px;z-index:50;}
+.theme-toggle{left:15px;background:var(--primary);}
+.lang-toggle{left:85px;background:var(--primary);}
+.toggle-circle,.toggle-circle-lang{width:26px;height:26px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:2px;}
+body.dark .toggle-circle{margin-left:calc(100% - 28px);}
+body.ltr{direction:ltr;}
+body.rtl{direction:rtl;}
+#help{position:fixed;right:18px;bottom:20px;z-index:60;}
+#help button{background:#25D366;border-radius:12px;padding:10px 14px;cursor:pointer;}
+#helpOptions{display:none;background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:8px;box-shadow:0 6px 20px #0002;}
+#helpOptions a{display:block;padding:10px 14px;text-decoration:none;color:var(--text);}
+#helpOptions a:hover{background:#ccc3;}
+</style>
+</head>
+<body class="rtl">
+
+<div class="theme-toggle" onclick="toggleTheme()"><div class="toggle-circle">🌞</div></div>
+<div class="lang-toggle" onclick="toggleLang()"><div class="toggle-circle-lang">AR</div></div>
+
+<header>
+<h1 id="siteTitle">وصلي</h1>
+<p id="siteDesc">خدمة توصيل سريعة وآمنة</p>
+</header>
+
+<nav>
+<button onclick="showPage('orderPage')" id="navOrder">طلب توصيل</button>
+<button onclick="showPage('driverPage')" id="navDriver">السواق</button>
+<button onclick="showPage('adminPage')" id="navAdmin">Admin</button>
+</nav>
+
+<section id="orderPage" class="page active">
+<div class="box">
+<h2 id="orderTitle">طلب توصيل</h2>
+<input id="cname" placeholder="الاسم الثلاثي">
+<input id="cphone" placeholder="رقم الهاتف (11 رقم)">
+<input id="clocation" placeholder="الموقع">
+<textarea id="details" placeholder="تفاصيل الطلب"></textarea>
+<input id="price" type="number" min="10" placeholder="السعر (10 جنيه على الأقل)">
+<select id="typeClient">
+<option value="">اختر نوع المركبة</option>
+<option value="Bike">عجلة</option>
+<option value="Motorcycle">موتوسيكل</option>
+<option value="Car">عربية</option>
+<option value="TukTuk">توك توك</option>
+</select>
+<select id="selectDriver"><option value="">اختر السواق</option></select>
+<button onclick="sendOrder()" id="sendBtn">إرسال الطلب</button>
+</div>
+</section>
+
+<section id="driverPage" class="page">
+<div class="box">
+<h2 id="driverTitle">دخول السواق</h2>
+<input id="driverName" placeholder="اسم السواق الثلاثي">
+<input id="driverPhone" placeholder="رقم واتساب السواق (11 رقم)">
+<button onclick="enterDriver()">دخول</button>
+<h2 id="driverOrdersTitle">طلباتك</h2>
+<div id="driverOrders"></div>
+</div>
+</section>
+
+<section id="adminPage" class="page">
+<div class="box" id="adminLoginBox">
+<h2>Admin Login</h2>
+<input type="password" id="adminPassword" placeholder="Enter Admin Password">
+<button onclick="checkAdmin()">Login</button>
+</div>
+<div class="box" id="adminContent" style="display:none;">
+<h2>لوحة التحكم</h2>
+<button onclick="clearAllData()">مسح كل البيانات</button>
+<h2>كل الطلبات</h2>
+<div id="allOrders"></div>
+<h2>قائمة السواقين</h2>
+<div id="allDrivers"></div>
+</div>
+</section>
+
+<div id="help">
+<button onclick="toggleHelp()">💬 مساعدة</button>
+<div id="helpOptions">
+<a href="https://wa.me/201208624618?text=شكوى تأخير الطلب" target="_blank">⏰ تأخير الطلب</a>
+<a href="https://wa.me/201208624618?text=شكوى السواق لم يتواصل" target="_blank">📞 السواق لم يتواصل</a>
+<a href="https://wa.me/201208624618?text=مشكلة في السعر" target="_blank">💰 مشكلة في السعر</a>
+<a href="https://wa.me/201208624618?text=طلب لم يتم" target="_blank">❌ طلب لم يتم</a>
+</div>
+</div>
+
+<footer>
+<p>حقوق النشر محفوظة ©<br>تطوير: mahmoud halhoul<br>تصميم: mohamed elskhely</p>
+</footer>
+
+<script>
+let currentDriver=null,drivers=[],orders=[];
+const ADMIN_PASSWORD="01208624618679001";
+let lang="AR";
+
+window.onload=function(){
+drivers=JSON.parse(localStorage.getItem("drivers")||"[]");
+orders=JSON.parse(localStorage.getItem("orders")||"[]");
+renderDriversSelect();renderAll();
+};
+
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");}
+function toggleTheme(){document.body.classList.toggle("dark");document.querySelector(".toggle-circle").textContent=document.body.classList.contains("dark")?"🌙":"🌞";}
+function toggleLang(){lang=(lang==="AR")?"ENG":"AR";updateLang();}
+function toggleHelp(){const e=document.getElementById("helpOptions");e.style.display=e.style.display==="block"?"none":"block";}
+function updateLang(){
+document.body.className=lang==="AR"?"rtl":"ltr";
+document.getElementById("siteTitle").textContent=lang==="AR"?"وصلي":"Wassaly";
+document.getElementById("siteDesc").textContent=lang==="AR"?"خدمة توصيل سريعة وآمنة":"Fast and Secure Delivery Service";
+document.getElementById("navOrder").textContent=lang==="AR"?"طلب توصيل":"Place Order";
+document.getElementById("navDriver").textContent=lang==="AR"?"السواق":"Driver";
+document.getElementById("navAdmin").textContent=lang==="AR"?"Admin":"Admin";
+document.getElementById("orderTitle").textContent=lang==="AR"?"طلب توصيل":"Place Delivery Order";
+document.getElementById("cname").placeholder=lang==="AR"?"الاسم الثلاثي":"Full Name";
+document.getElementById("cphone").placeholder=lang==="AR"?"رقم الهاتف (11 رقم)":"Phone (11 digits)";
+document.getElementById("clocation").placeholder=lang==="AR"?"الموقع":"Location";
+document.getElementById("details").placeholder=lang==="AR"?"تفاصيل الطلب":"Order Details";
+document.getElementById("price").placeholder=lang==="AR"?"السعر (10 جنيه على الأقل)":"Price (min 10)";
+document.getElementById("typeClient").options[0].textContent=lang==="AR"?"اختر نوع المركبة":"Select Vehicle Type";
+document.getElementById("sendBtn").textContent=lang==="AR"?"إرسال الطلب":"Send Order";
+document.getElementById("driverTitle").textContent=lang==="AR"?"دخول السواق":"Driver Login";
+document.getElementById("driverName").placeholder=lang==="AR"?"اسم السواق الثلاثي":"Full Name";
+document.getElementById("driverPhone").placeholder=lang==="AR"?"رقم واتساب السواق (11 رقم)":"WhatsApp Phone";
+document.getElementById("driverOrdersTitle").textContent=lang==="AR"?"طلباتك":"Your Orders";
+}
+
+function enterDriver(){
+const name=document.getElementById("driverName").value.trim();
+const phone=document.getElementById("driverPhone").value.trim();
+if(name.length<3||phone.length!==11){alert(lang==="AR"?"يرجى إدخال بيانات صحيحة":"Please enter valid data");return;}
+let driver=drivers.find(d=>d.phone===phone);
+if(!driver){driver={name,phone,orders:[]};drivers.push(driver);localStorage.setItem("drivers",JSON.stringify(drivers));}
+currentDriver=driver;
+alert(lang==="AR"?"تم تسجيل الدخول بنجاح":"Logged in successfully");
+renderDriver();
+}
+
+function renderDriver(){
+const container=document.getElementById("driverOrders");container.innerHTML='';
+if(!currentDriver)return;
+const driverOrders=orders.filter(o=>o.driver===currentDriver.phone);
+driverOrders.forEach((o,i)=>{
+let div=document.createElement("div");div.className="order";
+div.innerHTML=`<b>طلب:</b> ${o.details}<br><b>السعر:</b> ${o.price}<br><b>نوع المركبة:</b> ${o.type}<br><b>الحالة:</b> <span class="status-${o.status}">${o.status}</span><br><button onclick="updateStatus(${i})">${lang==="AR"?"تغيير الحالة":"Change Status"}</button><button onclick="sendWhatsApp(${i})">${lang==="AR"?"إرسال واتساب":"Send WhatsApp"}</button>`;
+container.appendChild(div);
+});
+}
+
+function updateStatus(i){const s=["new","run","done"];orders[i].status=s[(s.indexOf(orders[i].status)+1)%3];localStorage.setItem("orders",JSON.stringify(orders));renderDriver();renderAll();}
+
+function renderDriversSelect(){
+const select=document.getElementById("selectDriver");select.innerHTML='<option value="">'+(lang==="AR"?"اختر السواق":"Select Driver")+'</option>';
+drivers.forEach(d=>{let opt=document.createElement("option");opt.value=d.phone;opt.textContent=d.name;select.appendChild(opt);});
+const allDrivers=document.getElementById("allDrivers");if(allDrivers){allDrivers.innerHTML='';drivers.forEach(d=>{let div=document.createElement("div");div.className="order";div.textContent=d.name+" - "+d.phone;allDrivers.appendChild(div);});}
+}
+
+function sendOrder(){
+const cname=document.getElementById("cname").value.trim();
+const cphone=document.getElementById("cphone").value.trim();
+const clocation=document.getElementById("clocation").value.trim();
+const details=document.getElementById("details").value.trim();
+const price=document.getElementById("price").value;
+const type=document.getElementById("typeClient").value;
+const driver=document.getElementById("selectDriver").value;
+if(!cname||!cphone||!clocation||!details||price<10||!driver){alert(lang==="AR"?"يرجى ملء جميع البيانات بشكل صحيح واختيار سواق":"Please fill all fields correctly and select a driver");return;}
+orders.push({cname,cphone,clocation,details,price,driver,type,status:"new"});localStorage.setItem("orders",JSON.stringify(orders));sendWhatsApp(orders.length-1);
+document.getElementById("cname").value='';document.getElementById("cphone").value='';document.getElementById("clocation").value='';document.getElementById("details").value='';document.getElementById("price").value='';document.getElementById("typeClient").value='';document.getElementById("selectDriver").value='';renderDriver();renderAll();renderDriversSelect();
+}
+
+function sendWhatsApp(i){
+const o=orders[i];const d=drivers.find(x=>x.phone===o.driver);
+if(d){const msg=`مرحبا ${d.name}!\nلديك طلب جديد 🚀\n👤 اسم العميل: ${o.cname}\n📞 رقم العميل: ${o.cphone}\n📝 التفاصيل: ${o.details}\n🚗 نوع المركبة: ${o.type}\n💰 السعر: ${o.price}`;window.open(`https://wa.me/${d.phone}?text=${encodeURIComponent(msg)}`,"_blank");}
+}
+
+function renderAll(){
+const container=document.getElementById("allOrders");container.innerHTML='';
+orders.forEach(o=>{let div=document.createElement("div");div.className="order";div.innerHTML=`<b>العميل:</b> ${o.cname} - <b>السواق:</b> ${o.driver}<br><b>التفاصيل:</b> ${o.details}<br><b>السعر:</b> ${o.price}<br><b>نوع المركبة:</b> ${o.type}<br><b>الحالة:</b> <span class="status-${o.status}">${o.status}</span>`;container.appendChild(div);});
+}
+
+function checkAdmin(){
+const pass=document.getElementById("adminPassword").value;
+if(pass===ADMIN_PASSWORD){document.getElementById("adminLoginBox").style.display="none";document.getElementById("adminContent").style.display="block";}
+else alert(lang==="AR"?"كلمة المرور خاطئة":"Wrong Password");
+}
+
+function clearAllData(){localStorage.clear();drivers=[];orders=[];renderAll();renderDriversSelect();alert(lang==="AR"?"تم مسح كل البيانات":"All data cleared");}
+</script>
+
+</body>
+</html>
